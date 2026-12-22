@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Cart & Checkout | All About Nails</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="checkout.css">
+</head>
+
+<body>
+
+<header>
+    <a class="brand" href="all_about_nails_prototype.html">
+        ALL ABOUT NAILS
+        <small>BEAUTY AT YOUR FINGERTIPS</small>
+    </a>
+
+    <nav class="header-actions">
+        <a href="index.html">HOME</a>
+        <a href="album.html">ALBUM</a>
+        <a href="reviews.html">REVIEWS</a>
+        <a href="booking.html">BOOKING</a>
+        <a href="checkout.html">
+            CART <span class="cart-count" id="cartCount">0</span>
+        </a>
+    </nav>
+</header>
+
+<main>
+
+    <div class="section-head">
+        <span class="eyebrow">Your little shopping bag</span>
+        <h1>Shopping Cart & Checkout</h1>
+        <p class="lead" style="margin:auto">
+            Review your selected sets and enter your delivery details.
+        </p>
+    </div>
+
+    <div id="cartItems"></div>
+    <div id="checkoutArea"></div>
+
+</main>
+
+<footer>
+    ALL ABOUT NAILS · OWNER: MUSKAN · DEVELOPED BY ARRA ♡
+</footer>
+
+<a class="floating-top" href="#">🌸 ↑</a>
+
+<script>
+
+"use strict";
+
+// ---------- CART STORAGE ----------
+
+function getCart() {
+    try {
+        const cart = JSON.parse(localStorage.getItem("aanCart") || "[]");
+        return Array.isArray(cart) ? cart : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveCart(cart) {
+    localStorage.setItem("aanCart", JSON.stringify(cart));
+    updateCartCount();
+}
+
+function updateCartCount() {
+    const el = document.getElementById("cartCount");
+
+    if (el) {
+        el.textContent = getCart().reduce(
+            (n, p) => n + Number(p.qty || 0), 0
+        );
+    }
+}
+
+
+// ---------- ADD TO CART ----------
+
+function addToCart(id) {
+    const products = window.AAN_PRODUCTS || [];
+
+    const product = products.find(
+        p => String(p.id) === String(id)
+    );
+
+    if (!product) {
+        console.error("Product not found:", id);
+        return;
+    }
+
+    let cart = getCart();
+
+    const found = cart.find(
+        p => String(p.id) === String(id)
+    );
+
+    if (found) {
+        found.qty = Number(found.qty || 0) + 1;
+    } else {
+        cart.push({ ...product, qty: 1 });
+    }
+
+    saveCart(cart);
+    renderCart();
+
+    alert(product.name + " added to your cart!");
+}
+
+
+// ---------- RENDER CART ----------
+
+function renderCart() {
+
+    const cart = getCart();
+
+    const items = document.getElementById("cartItems");
+    const area = document.getElementById("checkoutArea");
+
+    if (!items || !area) return;
+
+    updateCartCount();
+
+    // EMPTY CART
+
+    if (!cart.length) {
+
+        items.innerHTML = `
+            <div class="empty-cart">
+                <div class="empty-cart-icon">♡</div>
+
+                <span class="eyebrow">
+                    A little space for beauty
+                </span>
+
+                <h2>Your shopping bag is waiting</h2>
+
+                <p>
+                    You haven't added any nail sets yet.
+                    Explore our collection and find something beautiful.
+                </p>
+
+                <a href="album.html" class="btn">
+                    Explore the collection
+                </a>
+            </div>
+        `;
+
+        area.innerHTML = "";
+        return;
+    }
+
+    // TOTAL
+
+    const total = cart.reduce(
+        (sum, p) =>
+            sum + Number(p.price || 0) * Number(p.qty || 0),
+        0
+    );
+
+    const itemCount = cart.reduce(
+        (sum, p) => sum + Number(p.qty || 0),
+        0
+    );
+
+    // CART PRODUCTS
+
+    items.innerHTML = `
+
+        <div class="cart-panel-heading">
+            <div>
+                <span class="eyebrow">Your selection</span>
+                <h2>Items in your bag</h2>
+            </div>
+
+            <span class="cart-items-count">
+                ${itemCount} items
+            </span>
+        </div>
+
+        <div class="cart-list">
+
+            ${cart.map(p => {
+
+                const image =
+                    p.image || p.imageUrl || p.image_url || "";
+
+                const price = Number(p.price || 0);
+                const qty = Number(p.qty || 1);
+
+                return `
+
+                    <article class="cart-item">
+
+                        <div class="cart-product-image">
+
+                            ${
+                                image
+                                ? `
+                                    <img
+                                        src="${image}"
+                                        alt="${p.name || "Nail product"}"
+                                        onerror="
+                                            this.style.display='none';
+                                            this.nextElementSibling.style.display='grid';
+                                        "
+                                    >
+                                `
+                                : ""
+                            }
+
+                            <span
+                                class="cart-image-placeholder"
+                                ${image ? 'style="display:none"' : ""}
+                            >♡</span>
+
+                        </div>
+
+                        <div class="cart-product-info">
+
+                            <span class="cart-product-label">
+                                ALL ABOUT NAILS
+                            </span>
+
+                            <h3>${p.name || "Nail Set"}</h3>
+
+                            <p>Beautifully selected for you</p>
+
+                            <strong class="cart-unit-price">
+                                ₹${price} <small>/ each</small>
+                            </strong>
+
+                            <div class="cart-mobile-controls">
+
+                                <div class="quantity-control">
+
+                                    <button
+                                        type="button"
+                                        onclick="changeQty('${p.id}',-1)"
+                                    >−</button>
+
+                                    <span>${qty}</span>
+
+                                    <button
+                                        type="button"
+                                        onclick="changeQty('${p.id}',1)"
+                                    >+</button>
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="remove-item"
+                                    onclick="removeItem('${p.id}')"
+                                >
+                                    Remove
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="cart-item-total">
+
+                            <strong>₹${price * qty}</strong>
+
+                            <span>Item total</span>
+
+                            <div class="quantity-control desktop-quantity">
+
+                                <button
+                                    type="button"
+                                    onclick="changeQty('${p.id}',-1)"
+                                >−</button>
+
+                                <span>${qty}</span>
+
+                                <button
+                                    type="button"
+                                    onclick="changeQty('${p.id}',1)"
+                                >+</button>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                class="remove-item desktop-remove"
+                                onclick="removeItem('${p.id}')"
+                            >
+                                Remove
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                `;
+
+            }).join("")}
+
+        </div>
+
+        <a href="album.html" class="continue-shopping">
+            ← Continue shopping
+        </a>
+
+    `;
+
+
+    // ORDER SUMMARY
+
+    area.innerHTML = `
+
+        <div class="summary-card">
+
+            <div class="summary-card-heading">
+
+                <span class="eyebrow">Almost yours</span>
+
+                <h2>Order Summary</h2>
+
+                <p>A little beauty is on its way.</p>
+
+            </div>
+
+
+            <!-- COUPON -->
+
+            <div class="coupon-box">
+
+                <h3 class="coupon-heading">
+                    A Little Treat for You
+                </h3>
+
+                <p class="coupon-description">
+                    Have a special coupon code?
+                    Apply it and enjoy your savings.
+                </p>
+
+                <div class="coupon-input-row">
+
+                    <input
+                        type="text"
+                        id="couponCode"
+                        class="coupon-input"
+                        placeholder="ENTER COUPON CODE"
+                        maxlength="30"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        id="applyCouponBtn"
+                        class="coupon-apply"
+                    >
+                        Apply
+                    </button>
+
+                </div>
+
+                <div
+                    id="couponMessage"
+                    class="coupon-message"
+                ></div>
+
+                <div
+                    id="appliedCoupon"
+                    class="applied-coupon"
+                >
+
+                    <strong id="appliedCouponText"></strong>
+
+                    <button
+                        type="button"
+                        id="removeCouponBtn"
+                        class="coupon-remove"
+                    >
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRICE BREAKDOWN -->
+
+            <div class="summary-breakdown">
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <b id="checkoutSubtotal">₹${total}</b>
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <b id="checkoutShipping">Calculated later</b>
+                </div>
+
+                <div
+                    class="summary-row discount"
+                    id="checkoutDiscountRow"
+                    hidden
+                >
+                    <span>Coupon discount</span>
+                    <b id="checkoutDiscount">-₹0</b>
+                </div>
+
+            </div>
+
+
+            <!-- FINAL TOTAL -->
+
+            <div class="summary-total-row">
+
+                <div>
+                    <span>Total amount</span>
+
+                    <small>
+                        Shipping calculated at checkout
+                    </small>
+                </div>
+
+                <strong
+                    class="summary-total"
+                    id="checkoutTotal"
+                >
+                    ₹${total}
+                </strong>
+
+            </div>
+
+
+            <div class="secure-note">
+                <span>♡</span>
+                <p>
+                    Secure checkout · Your details are kept safe
+                </p>
+            </div>
+
+
+            <!-- PAYMENT FORM -->
+
+            <form class="form" id="paymentForm">
+
+                <div class="form-heading wide">
+
+                    <span class="eyebrow">
+                        The finishing touches
+                    </span>
+
+                    <h3>Delivery Details</h3>
+
+                    <p>
+                        Where should we send your beautiful order?
+                    </p>
+
+                </div>
+
+                <input
+                    name="customerName"
+                    required
+                    placeholder="Full name"
+                    autocomplete="name"
+                >
+
+                <input
+                    name="customerEmail"
+                    required
+                    type="email"
+                    placeholder="Email address"
+                    autocomplete="email"
+                >
+
+                <input
+                    name="customerPhone"
+                    required
+                    type="tel"
+                    placeholder="Phone number"
+                    autocomplete="tel"
+                >
+
+                <textarea
+                    name="customerAddress"
+                    required
+                    placeholder="Complete delivery address (house/flat, street, city, state, PIN code)"
+                    class="wide"
+                    minlength="8"
+                    maxlength="400"
+                    rows="4"
+                ></textarea>
+
+                <select
+                    name="paymentMethod"
+                    required
+                    class="wide"
+                >
+
+                    <option value="">
+                        Choose payment method
+                    </option>
+
+                    <option value="upi">
+                        UPI (Online payment)
+                    </option>
+
+                    <option value="card">
+                        Card (Online payment)
+                    </option>
+
+                    <option value="cod">
+                        Cash on delivery (₹100 advance)
+                    </option>
+
+                </select>
+
+                <button
+                    class="btn wide checkout-submit"
+                    type="submit"
+                >
+                    Proceed to checkout · ₹${total}
+                </button>
+
+            </form>
+
+
+            <p class="notice">
+                Online payments open Razorpay.
+                Cash on delivery requires a ₹100 advance token
+                via Razorpay; the remaining balance is paid on delivery.
+            </p>
+
+        </div>
+
+    `;
+
+}
+
+
+// ---------- CHANGE QUANTITY ----------
+
+function changeQty(id, difference) {
+
+    let cart = getCart();
+
+    const product = cart.find(
+        p => String(p.id) === String(id)
+    );
+
+    if (product) {
+        product.qty = Number(product.qty || 0) + difference;
+    }
+
+    cart = cart.filter(
+        p => Number(p.qty) > 0
+    );
+
+    saveCart(cart);
+    renderCart();
+
+}
+
+
+// ---------- REMOVE PRODUCT ----------
+
+function removeItem(id) {
+
+    const cart = getCart().filter(
+        p => String(p.id) !== String(id)
+    );
+
+    saveCart(cart);
+    renderCart();
+
+}
+
+
+// ---------- INITIAL LOAD ----------
+
+updateCartCount();
+renderCart();
+
+</script>
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="api-client.js" defer></script>
+<script src="checkout-profile.js" defer></script>
+
+</body>
+</html>

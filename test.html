@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All About Nails Logo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #a39a99;
+}
+
+.logo-container {
+    width: min(95vw, 650px);
+    margin: auto;
+}
+
+.logo-container svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.logo-glow {
+    filter: drop-shadow(0 0 20px #f7c7b5);
+}
+
+.logo-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    fill: #fce9df;
+    letter-spacing: 1px;
+}
+
+.logo-script {
+    font-family: 'Great Vibes', cursive;
+    font-size: 105px;
+    fill: #f4c7b8;
+}
+
+.sparkle {
+    fill: #fff3e9;
+    filter: drop-shadow(0 0 7px white);
+}
+
+.organ
+</style>
+</head>
+
+<body>
+
+<div class="logo-container">
+
+<svg viewBox="0 0 600 650"
+     xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+
+    <radialGradient id="background">
+        <stop offset="0%" stop-color="#756c6b"/>
+        <stop offset="100%" stop-color="#51494a"/>
+    </radialGradient>
+
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff2e8"/>
+        <stop offset="35%" stop-color="#c78f7e"/>
+        <stop offset="65%" stop-color="#ffe4d6"/>
+        <stop offset="100%" stop-color="#a96e61"/>
+    </linearGradient>
+
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffe0d5"/>
+        <stop offset="100%" stop-color="#c99186"/>
+    </linearGradient>
+
+    <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff" stop-opacity=".65"/>
+        <stop offset="50%" stop-color="#f9dce0" stop-opacity=".12"/>
+        <stop offset="100%" stop-color="#fff" stop-opacity=".55"/>
+    </linearGradient>
+
+    <filter id="glow">
+        <feGaussianBlur stdDeviation="5" result="blur"/>
+        <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+    </filter>
+
+</defs>
+
+<!-- Outer glow -->
+<circle cx="290" cy="290" r="222"
+        fill="none" stroke="#f5c6b3"
+        stroke-width="18" opacity=".18"
+        filter="url(#glow)"/>
+
+<!-- Main circular emblem -->
+<circle cx="290" cy="290" r="210"
+        fill="url(#background)"
+        stroke="url(#gold)"
+        stroke-width="3"/>
+
+<circle cx="290" cy="290" r="204"
+        fill="none" stroke="#fff0e7"
+        stroke-width="1" opacity=".6"/>
+
+<!-- Hand and fingers -->
+<g fill="url(#pink)" stroke="#fce4d8"
+   stroke-width="2" stroke-linejoin="round">
+
+    <path d="M125 240
+    Q140 210 170 180
+    Q190 160 210 175
+    L245 195
+    Q270 180 290 193
+    L315 214
+    Q340 205 355 228
+    L373 257
+    Q390 270 375 291
+    L344 268
+    L327 248
+    Q315 237 305 250
+    L320 280
+    Q332 303 317 316
+    L290 280
+    Q275 261 264 275
+    L280 315
+    Q290 340 271 351
+    L242 307
+    Q230 289 216 304
+    L229 340
+    Q237 359 218 371
+    L193 335
+    Q175 312 157 330
+    L130 352
+    Q108 320 125 240Z"/>
+
+    <!-- Fingernails -->
+    <path d="M208 177 Q228 165 246 151 Q253 148 250 159 L226 184Z"/>
+    <path d="M291 194 Q312 181 330 170 Q337 168 331 180 L309 205Z"/>
+    <path d="M354 226 Q372 215 390 208 Q397 207 390 219 L370 237Z"/>
+    <path d="M374 267 Q392 256 408 251 Q415 250 408 263 L387 278Z"/>
+
+</g>
+
+<!-- Diamond ring -->
+<g transform="translate(183 202)">
+    <path d="M-10 0 L0 -13 L12 0 L0 15Z"
+          fill="#fff7ef" stroke="#c8a89c" stroke-width="2"/>
+    <circle cx="0" cy="-2" r="5" fill="white"/>
+    <path d="M-12 0 Q0 20 12 0"
+          fill="none" stroke="#f9dfcf" stroke-width="3"/>
+</g>
+
+<!-- Butterfly wings -->
+<g transform="translate(410 85)"
+   stroke="#fbe6dd" stroke-width="2">
+
+    <path d="M0 35
+    Q-35 -30 -65 -18
+    Q-85 0 -40 75
+    Q-20 105 0 100Z"
+    fill="url(#fabric)"/>
+
+    <path d="M0 35
+    Q35 -35 65 -12
+    Q95 18 42 75
+    Q18 105 0 100Z"
+    fill="url(#fabric)"/>
+
+    <path d="M0 85
+    Q-50 90 -48 130
+    Q-35 155 0 110Z"
+    fill="url(#fabric)"/>
+
+    <path d="M0 85
+    Q50 90 48 130
+    Q35 155 0 110Z"
+    fill="url(#fabric)"/>
+
+    <path d="M0 30 Q-10 60 0 112"
+          fill="none" stroke="#f8d7ca" stroke-width="3"/>
+
+    <path d="M0 35 Q-25 5 -43 -5
+             M0 35 Q25 5 43 -5"
+          fill="none" stroke="#fff2e8" opacity=".8"/>
+
+</g>
+
+<!-- Flowing organza fabric -->
+<g fill="url(#fabric)" stroke="#fff0e9"
+   stroke-width="1.5" opacity=".8">
+
+    <path d="M475 145
+    Q550 165 560 220
+    Q535 260 490 285
+    Q555 275 570 330
+    Q540 380 480 410
+    Q555 410 565 475
+    Q540 530 480 570
+    Q510 490 445 455
+    Q500 420 450 380
+    Q520 335 450 300
+    Q515 250 455 210Z"/>
+
+    <path d="M490 165 Q540 220 475 280
+             Q540 320 475 380
+             Q540 430 470 500"
+          fill="none" stroke-width="3"/>
+
+    <path d="M470 210 Q420 250 490 305
+             Q430 355 500 420
+             Q420 470 475 550"
+          fill="none" stroke-width="2"/>
+
+</g>
+
+<!-- Brand name -->
+<text x="290" y="315"
+      text-anchor="middle"
+      class="logo-title">
+    All About
+</text>
+
+<text x="290" y="402"
+      text-anchor="middle"
+      class="logo-script">
+    Nails
+</text>
+
+<!-- Heart and underline -->
+<path d="M165 435 Q225 400 290 435
+         Q355 400 415 435"
+      fill="none" stroke="url(#gold)" stroke-width="2"/>
+
+<path d="M290 435
+         C260 410 270 455 290 444
+         C310 455 320 410 290 435Z"
+      fill="none" stroke="#f7d4c8" stroke-width="3"/>
+
+<!-- Sparkles -->
+<g class="sparkle">
+    <path d="M465 130 L471 148 L489 154 L471 160 L465 178 L459 160 L441 154 L459 148Z"/>
+    <path d="M500 175 L505 188 L518 193 L505 198 L500 211 L495 198 L482 193 L495 188Z"/>
+    <path d="M60 390 L66 407 L83 413 L66 419 L60 436 L54 419 L37 413 L54 407Z"/>
+    <path d="M115 210 L120 224 L134 229 L120 234 L115 248 L110 234 L96 229 L110 224Z"/>
+</g>
+
+<!-- Satin bow -->
+<g transform="translate(290 500)"
+   fill="url(#pink)" stroke="#ffe8df" stroke-width="2">
+
+    <path d="M0 0
+    Q-85 -75 -105 -20
+    Q-110 15 -15 15Z"/>
+
+    <path d="M0 0
+    Q85 -75 105 -20
+    Q110 15 15 15Z"/>
+
+    <path d="M-5 10 Q-35 65 -75 90
+             Q-45 35 -15 0Z"/>
+
+    <path d="M5 10 Q35 65 75 90
+             Q45 35 15 0Z"/>
+
+    <ellipse cx="0" cy="0" rx="11" ry="14"
+             fill="#f9dfd4"/>
+
+</g>
+
+<!-- Hanging diamond -->
+<path d="M290 515 L290 540"
+      stroke="#fbe4d7" stroke-width="2"/>
+
+<path d="M290 540 L302 555 L290 572 L278 555Z"
+      fill="url(#gold)" stroke="#fff2e9" stroke-width="2"/>
+
+</svg>
+
+</div>
+
+</body>
+</html>

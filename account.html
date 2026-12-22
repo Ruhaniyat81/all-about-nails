@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | All About Nails</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="account.css">
+  <script src="api-client.js" defer></script>
+  <script src="account.js" defer></script>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    ALL ABOUT NAILS
+    <small>BEAUTY AT YOUR FINGERTIPS</small>
+  </a>
+
+  <nav>
+    <a href="index.html">HOME</a>
+    <a href="album.html">COLLECTION</a>
+    <a href="checkout.html">CART</a>
+    <a href="account.html" class="active">MY ACCOUNT</a>
+  </nav>
+</header>
+
+<main class="account-page">
+
+  <div class="welcome">
+    <span class="eyebrow">YOUR PERSONAL SPACE</span>
+    <h1>My Account</h1>
+    <p>Everything about your beauty, orders and preferences in one place.</p>
+  </div>
+
+  <div id="accountMessage" class="message" role="status">
+    Loading your account...
+  </div>
+
+  <div class="dashboard" id="accountContent" hidden>
+
+    <aside class="sidebar">
+
+      <div class="user-card">
+        <div class="avatar-wrap">
+          <img id="avatarPreview" src="" alt="Profile picture" hidden>
+          <div id="avatarPlaceholder" class="avatar-placeholder">♡</div>
+        </div>
+
+        <h3 id="sidebarName">My Account</h3>
+        <p id="sidebarEmail"></p>
+      </div>
+
+      <nav class="account-nav" aria-label="Account sections">
+        <button class="nav-link active" data-section="overview">♡ Overview</button>
+        <button class="nav-link" data-section="personal">♙ Personal Information</button>
+        <button class="nav-link" data-section="addresses">⌖ Address Book</button>
+        <button class="nav-link" data-section="security">♧ Security & Login</button>
+        <button class="nav-link" data-section="preferences">✿ Shopping Preferences</button>
+        <button class="nav-link" data-section="notifications">♧ Notifications</button>
+        <button class="nav-link" data-section="orders">▤ My Orders</button>
+        <button class="nav-link" data-section="privacy">◇ Privacy Settings</button>
+      </nav>
+
+      <button class="logout-btn" id="logoutButton" type="button">
+        LOG OUT
+      </button>
+
+    </aside>
+
+    <section class="dashboard-content">
+
+      <!-- OVERVIEW -->
+      <section class="account-section active" id="section-overview">
+        <div class="section-heading">
+          <span class="eyebrow">WELCOME BACK</span>
+          <h2>Your Beauty Dashboard</h2>
+          <p>Manage your account and discover your latest activity.</p>
+        </div>
+
+        <div class="overview-grid">
+          <article class="overview-card">
+            <span>♡</span>
+            <h3>My Profile</h3>
+            <p>Manage your personal details.</p>
+            <button data-go="personal">EDIT PROFILE →</button>
+          </article>
+
+          <article class="overview-card">
+            <span>▤</span>
+            <h3>My Orders</h3>
+            <p>View your shopping history.</p>
+            <button data-go="orders">VIEW ORDERS →</button>
+          </article>
+
+          <article class="overview-card">
+            <span>⌖</span>
+            <h3>My Addresses</h3>
+            <p>Manage your delivery addresses.</p>
+            <button data-go="addresses">MANAGE ADDRESSES →</button>
+          </article>
+        </div>
+
+        <div class="panel">
+          <h3>Recent Orders</h3>
+          <div id="recentOrders"></div>
+        </div>
+      </section>
+
+      <!-- PERSONAL INFORMATION -->
+      <section class="account-section" id="section-personal">
+        <div class="section-heading">
+          <span class="eyebrow">YOUR DETAILS</span>
+          <h2>Personal Information</h2>
+          <p>Keep your personal information up to date.</p>
+        </div>
+
+        <div class="panel">
+          <form id="personalForm">
+            <label>Full Name
+              <input type="text" id="personalName" required minlength="2" maxlength="80">
+            </label>
+
+            <label>Email Address
+              <input type="email" id="personalEmail" disabled>
+            </label>
+
+            <label>Phone Number
+              <input type="tel" id="personalPhone" required>
+            </label>
+
+            <label>Profile Picture
+              <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp">
+            </label>
+
+            <button type="submit" class="btn">SAVE PERSONAL DETAILS</button>
+            <p id="personalMessage" class="form-message" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ADDRESS BOOK -->
+      <section class="account-section" id="section-addresses">
+        <div class="section-heading">
+          <span class="eyebrow">DELIVERY DETAILS</span>
+          <h2>My Address Book</h2>
+          <p>Save multiple addresses for convenient shopping.</p>
+        </div>
+
+        <div class="panel">
+          <form id="addressForm">
+            <input type="hidden" id="addressId">
+
+            <label>Address Label
+              <select id="addressLabel">
+                <option value="Home">Home</option>
+                <option value="Work">Work</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+            <label>Phone Number
+              <input type="tel" id="addressPhone" required>
+            </label>
+
+            <label>Full Address
+              <textarea id="addressText" rows="4" minlength="8" maxlength="400" required></textarea>
+            </label>
+
+            <button type="submit" class="btn">SAVE ADDRESS</button>
+            <button type="button" id="cancelAddressEdit" class="btn secondary" hidden>CANCEL EDIT</button>
+            <p id="addressMessage" class="form-message" role="status"></p>
+          </form>
+        </div>
+
+        <div id="addressesList"></div>
+      </section>
+
+      <!-- SECURITY -->
+      <section class="account-section" id="section-security">
+        <div class="section-heading">
+          <span class="eyebrow">ACCOUNT PROTECTION</span>
+          <h2>Security & Login</h2>
+          <p>Keep your account safe and secure.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Change Password</h3>
+
+          <form id="passwordForm">
+            <label>Current Password
+              <input type="password" id="currentPassword" required autocomplete="current-password">
+            </label>
+
+            <label>New Password
+              <input type="password" id="newPassword" required minlength="8" maxlength="128" autocomplete="new-password">
+            </label>
+
+            <label>Confirm New Password
+              <input type="password" id="confirmPassword" required minlength="8" autocomplete="new-password">
+            </label>
+
+            <button class="btn" type="submit">UPDATE PASSWORD</button>
+            <p id="passwordMessage" class="form-message" role="status"></p>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Login Activity</h3>
+          <p id="lastLogin">Loading login activity...</p>
+        </div>
+
+        <div class="panel danger-panel">
+          <h3>Logout All Devices</h3>
+          <p>Sign out from all active sessions on your account.</p>
+          <button class="btn danger" id="logoutAllButton" type="button">LOG OUT ALL DEVICES</button>
+        </div>
+      </section>
+
+      <!-- SHOPPING PREFERENCES -->
+      <section class="account-section" id="section-preferences">
+        <div class="section-heading">
+          <span class="eyebrow">YOUR STYLE</span>
+          <h2>Shopping Preferences</h2>
+          <p>Tell us what nail styles you love.</p>
+        </div>
+
+        <div class="panel">
+          <form id="preferencesForm">
+
+            <label>Preferred Nail Shape
+              <select id="nailShape">
+                <option value="">Choose shape</option>
+                <option>Almond</option>
+                <option>Coffin</option>
+                <option>Square</option>
+                <option>Oval</option>
+                <option>Stiletto</option>
+                <option>Round</option>
+              </select>
+            </label>
+
+            <label>Favourite Nail Colours
+              <input type="text" id="nailColours" placeholder="e.g. Nude, Burgundy, Pink">
+            </label>
+
+            <label>Preferred Nail Length
+              <select id="nailLength">
+                <option value="">Choose length</option>
+                <option>Short</option>
+                <option>Medium</option>
+                <option>Long</option>
+                <option>Extra Long</option>
+              </select>
+            </label>
+
+            <label>Nail Size
+              <select id="nailSize">
+                <option value="">Choose size</option>
+                <option>XS</option>
+                <option>S</option>
+                <option>M</option>
+                <option>L</option>
+                <option>Custom</option>
+              </select>
+            </label>
+
+            <label>Favourite Collections
+              <input type="text" id="favouriteCollections" placeholder="e.g. Bridal, French Tips">
+            </label>
+
+            <button type="submit" class="btn">SAVE MY PREFERENCES</button>
+            <p id="preferencesMessage" class="form-message" role="status"></p>
+
+          </form>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section class="account-section" id="section-notifications">
+        <div class="section-heading">
+          <span class="eyebrow">STAY CONNECTED</span>
+          <h2>Notification Settings</h2>
+          <p>Choose which updates you want to receive.</p>
+        </div>
+
+        <div class="panel">
+          <form id="notificationsForm">
+
+            <label class="switch-row">
+              <span>Order Updates</span>
+              <input type="checkbox" id="orderUpdates">
+            </label>
+
+            <label class="switch-row">
+              <span>Payment Confirmations</span>
+              <input type="checkbox" id="paymentUpdates">
+            </label>
+
+            <label class="switch-row">
+              <span>Shipping Updates</span>
+              <input type="checkbox" id="shippingUpdates">
+            </label>
+
+            <label class="switch-row">
+              <span>New Arrivals</span>
+              <input type="checkbox" id="newArrivals">
+            </label>
+
+            <label class="switch-row">
+              <span>Offers & Discounts</span>
+              <input type="checkbox" id="offers">
+            </label>
+
+            <label class="switch-row">
+              <span>Email Notifications</span>
+              <input type="checkbox" id="emailNotifications">
+            </label>
+
+            <button type="submit" class="btn">SAVE NOTIFICATIONS</button>
+            <p id="notificationsMessage" class="form-message" role="status"></p>
+
+          </form>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="account-section" id="section-orders">
+        <div class="section-heading">
+          <span class="eyebrow">YOUR PURCHASES</span>
+          <h2>My Orders</h2>
+          <p>View your orders and their latest status.</p>
+        </div>
+
+        <div id="ordersList"></div>
+      </section>
+
+      <!-- PRIVACY -->
+      <section class="account-section" id="section-privacy">
+        <div class="section-heading">
+          <span class="eyebrow">YOUR CONTROL</span>
+          <h2>Privacy Settings</h2>
+          <p>Manage your saved information and account.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Hand Reference Photo</h3>
+          <p>Manage your saved hand reference image.</p>
+          <img id="handImagePreview" class="hand-preview" src="" alt="Saved hand reference photo" hidden>
+          <button class="btn danger" id="deleteHandImage" type="button">DELETE HAND PHOTO</button>
+          <p id="privacyMessage" class="form-message" role="status"></p>
+        </div>
+
+        <div class="panel danger-panel">
+          <h3>Deactivate Account</h3>
+          <p>Temporarily disable your account. You will need assistance to reactivate it.</p>
+          <form id="deactivateForm">
+            <label>Confirm Password
+              <input type="password" id="deactivatePassword" required>
+            </label>
+            <button class="btn danger" type="submit">DEACTIVATE ACCOUNT</button>
+          </form>
+        </div>
+
+        <div class="panel danger-panel">
+          <h3>Delete Account</h3>
+          <p>This action anonymises your account and cannot be undone.</p>
+          <form id="deleteAccountForm">
+            <label>Confirm Password
+              <input type="password" id="deletePassword" required>
+            </label>
+            <button class="btn danger" type="submit">DELETE MY ACCOUNT</button>
+          </form>
+        </div>
+      </section>
+
+    </section>
+  </div>
+
+</main>
+
+<footer>
+  ALL ABOUT NAILS · MADE WITH LOVE ♡
+</footer>
+
+</body>
+</html>

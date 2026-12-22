@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <title>In-Person Booking | All About Nails</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="booking.css">
+</head>
+
+<body>
+    <header><a class="brand" href="all_about_nails_prototype.html">ALL ABOUT NAILS<small>BEAUTY AT YOUR FINGERTIPS</small></a>
+        <nav class="header-actions"><a href="index.html">HOME</a><a href="album.html">ALBUM</a><a href="reviews.html">REVIEWS</a><a href="booking.html">BOOKING</a><a href="checkout.html">CART <span class="cart-count" id="cartCount">0</span></a></nav>
+    </header>
+    <main>
+        <div class="section-head"><span class="eyebrow">A personal little appointment</span>
+            <h1>In-Person Booking</h1>
+            <p class="lead" style="margin:auto">Would you like to discuss a custom set or meet to go through your design? Send a booking enquiry below.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:.8fr 1.2fr;gap:25px;align-items:stretch">
+            <aside style="background:var(--navy);color:white;padding:35px"><span class="eyebrow" style="color:#e6c5cc">Let's plan your set</span>
+                <h2 style="font:34px 'Playfair Display';margin:15px 0">Made personal, just for you.</h2>
+                <p style="font-size:13px;line-height:1.9;color:#ddd">Tell us your preferred date, time and design idea. We will confirm availability and meeting details personally.</p>
+                <p style="font-size:12px;line-height:2;margin-top:25px">Owner: Muskan<br>Location: Add your studio / meeting location<br>Contact: +91 98765 43210 (demo)</p>
+            </aside>
+            <form class="form" id="bookingForm"><input required placeholder="Your full name"><input required type="tel" placeholder="Phone / WhatsApp"><input required type="email" placeholder="Email address"><input required type="date"><select required><option value="">Preferred time</option><option>11 AM – 1 PM</option><option>1 PM – 3 PM</option><option>3 PM – 5 PM</option><option>5 PM – 7 PM</option></select>
+                <select required>
+                    <option value="">Booking purpose</option>
+                    <option>Custom nail consultation</option>
+                    <option>Choose a ready-made set</option>
+                    <option>Order / pickup discussion</option>
+                    </select><textarea class="wide" placeholder="Tell us about your nail style, occasion or design idea..."></textarea><button class="btn wide" type="submit">Request an appointment →</button></form>
+        </div>
+        <div id="bookingMessage"></div>
+    </main>
+    <footer>ALL ABOUT NAILS · OWNER: MUSKAN · DEVELOPED BY ARRA ♡</footer>
+    <a class="floating-top" href="#">🌸 ↑</a>
+    <script>
+        function getCart() {
+            try {
+                return JSON.parse(localStorage.getItem('aanCart') || '[]')
+            } catch (e) {
+                return []
+            }
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('aanCart', JSON.stringify(cart));
+            updateCartCount()
+        }
+
+        function updateCartCount() {
+            const el = document.getElementById('cartCount');
+            if (el) el.textContent = getCart().reduce((n, p) => n + p.qty, 0)
+        }
+
+        function addToCart(id) {
+            const products = window.AAN_PRODUCTS || [];
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            let cart = getCart();
+            let found = cart.find(p => p.id === id);
+            if (found) found.qty++;
+            else cart.push({...product,
+                qty: 1
+            });
+            saveCart(cart);
+            alert(product.name + ' added to your cart!')
+        }
+        updateCartCount();
+        document.getElementById('bookingForm').addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('bookingMessage').innerHTML = '<div class="notice">Thank you! Your demo booking enquiry is ready. A real booking system / WhatsApp connection can be added later.</div>';
+            e.target.reset()
+        });
+    </script>
+
+<script src="api-client.js" defer></script>
+</body>
+
+</html>

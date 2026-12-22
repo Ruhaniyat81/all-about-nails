@@ -1,0 +1,25 @@
+ALL ABOUT NAILS - ACCOUNT AND CHECKOUT UPDATE
+
+Changes in this version:
+1. Checkout now collects full name, email, phone number, and a complete delivery address.
+2. Checkout sends the phone number and address to the existing backend order API.
+3. The admin Orders view already displays customer phone and address; new orders will now contain both.
+4. Successful login and registration redirect customers to account.html.
+5. Added account.html and account.js with profile details, order history, delivery details, order status, and logout.
+6. The homepage replaces the login/register panel with a welcome message and Account link when a valid customer session exists.
+7. An Account link is added to the navigation on pages that use the shared API client.
+8. The authenticated /api/orders/mine response now includes the signed-in customer's own order delivery details.
+
+To use:
+- Extract this ZIP over a copy of your project.
+- Open Command Prompt in my_business\backend.
+- Run npm start (dependencies already installed in your existing project do not need to be reinstalled unless package.json changes).
+- Open http://localhost:3000.
+- Test with a customer account, add a product, and place a test order.
+- Open http://localhost:3000/admin.html to check the order address and phone.
+- Open http://localhost:3000/account.html to view customer profile and orders.
+
+Important:
+- UPI and card choices are still demo/pending only. No real payment gateway has been connected.
+- Existing orders created before this update may not contain a phone number.
+- Back up backend/data/db.json before replacing or changing project files.

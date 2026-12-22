@@ -1,0 +1,754 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>All About Nails — Admin</title>
+  <link rel="stylesheet" href="admin.css">
+
+  <script src="admin-extra.js" defer></script>
+  <script src="staff-management.js" defer></script>
+</head>
+
+<body>
+  <div id="app"></div>
+  <div id="toast" role="status"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const BASE =
+      window.AAN_API_BASE ||
+      (location.protocol === "file:" ? "http://localhost:3000" : "");
+
+    const KEY = "aanAdminToken";
+
+    const STATUSES = {
+      orders: ["pending", "paid", "shipped", "delivered", "cancelled"],
+      bookings: ["new", "contacted", "confirmed", "completed", "cancelled"],
+      reviews: ["pending", "approved", "rejected"]
+    };
+
+    const NEEDS_ATTENTION = {
+      orders: "pending",
+      bookings: "new",
+      reviews: "pending"
+    };
+
+    const LABELS = {
+      orders: "Orders",
+      bookings: "Bookings",
+      reviews: "Reviews"
+    };
+
+    const data = {
+      orders: [],
+      bookings: [],
+      reviews: []
+    };
+
+    let currentUser = null;
+    let tab = "orders";
+    let filter = "";
+
+    const app = document.getElementById("app");
+
+    const el = (tag, props = {}, ...kids) => {
+      const node = document.createElement(tag);
+
+      for (const [key, value] of Object.entries(props)) {
+        if (key === "class") node.className = value;
+        else if (key.startsWith("on")) {
+          node.addEventListener(key.slice(2), value);
+        } else {
+          node[key] = value;
+        }
+      }
+
+      node.append(
+        ...kids.flat().filter(
+          child => child !== null && child !== undefined
+        )
+      );
+
+      return node;
+    };
+
+    const when = iso =>
+      new Date(iso).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+
+    const rupees = amount =>
+      "₹" + Number(amount || 0).toLocaleString("en-IN");
+
+    function toast(message) {
+      const element = document.getElementById("toast");
+      element.textContent = message;
+      element.style.display = "block";
+
+      clearTimeout(toast.timer);
+
+      toast.timer = setTimeout(() => {
+        element.style.display = "none";
+      }, 2800);
+    }
+
+    function logout(message = "") {
+      sessionStorage.removeItem(KEY);
+      currentUser = null;
+
+      data.orders = [];
+      data.bookings = [];
+      data.reviews = [];
+
+      showLogin(message);
+    }
+
+    async function api(method, path, body) {
+      const headers = {
+        "Content-Type": "application/json"
+      };
+
+      const token = sessionStorage.getItem(KEY);
+
+      if (token) {
+        headers.Authorization = "Bearer " + token;
+      }
+
+      let response;
+
+      try {
+        response = await fetch(BASE + "/api" + path, {
+          method,
+          headers,
+          body: body !== undefined ? JSON.stringify(body) : undefined
+        });
+      } catch {
+        throw new Error("Could not reach the server.");
+      }
+
+      const json = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        logout("Session expired. Please log in again.");
+        throw new Error("Please log in again.");
+      }
+
+      // 403 means permission denied. It does NOT mean logout.
+      if (!response.ok) {
+        throw new Error(
+          json.message || json.error || "Request failed."
+        );
+      }
+
+      return json;
+    }
+
+    function isAdmin() {
+      return currentUser?.role === "admin";
+    }
+
+    function hasPermission(permission) {
+      if (isAdmin()) return true;
+
+      return (
+        currentUser?.role === "staff" &&
+        Array.isArray(currentUser.permissions) &&
+        currentUser.permissions.includes(permission)
+      );
+    }
+
+    function allowedMainTabs() {
+      return ["orders", "bookings", "reviews"].filter(
+        name => hasPermission(name)
+      );
+    }
+
+    // ---------- Login ----------
+
+    function showLogin(message = "") {
+      const error = el("div", {
+        class: "err",
+        textContent: message
+      });
+
+      const email = el("input", {
+        type: "email",
+        placeholder: "Admin / Staff email",
+        required: true,
+        autocomplete: "username"
+      });
+
+      const password = el("input", {
+        type: "password",
+        placeholder: "Password",
+        required: true,
+        autocomplete: "current-password"
+      });
+
+      const button = el("button", {
+        class: "btn",
+        type: "submit",
+        textContent: "Log in"
+      });
+
+      const form = el(
+        "form",
+        {
+          id: "login",
+          onsubmit: async event => {
+            event.preventDefault();
+
+            button.disabled = true;
+            error.textContent = "";
+
+            try {
+              const result = await api("POST", "/auth/login", {
+                email: email.value.trim(),
+                password: password.value
+              });
+
+              if (
+                !result.user ||
+                !["admin", "staff"].includes(result.user.role)
+              ) {
+                throw new Error(
+                  "This account does not have admin panel access."
+                );
+              }
+
+              sessionStorage.setItem(KEY, result.token);
+
+              currentUser = result.user;
+
+              await showDashboard();
+
+            } catch (exception) {
+              error.textContent = exception.message;
+              button.disabled = false;
+            }
+          }
+        },
+        el("h2", { textContent: "Admin / Staff Login" }),
+        email,
+        password,
+        error,
+        button
+      );
+
+      app.replaceChildren(form);
+    }
+
+    // ---------- Load permitted sections ----------
+
+    async function load() {
+      const profile = await api("GET", "/auth/me");
+
+      currentUser = profile.user || profile;
+
+      if (!["admin", "staff"].includes(currentUser.role)) {
+        throw new Error("This account cannot access the admin panel.");
+      }
+
+      const requests = [];
+
+      for (const section of ["orders", "bookings", "reviews"]) {
+        if (!hasPermission(section)) {
+          data[section] = [];
+          continue;
+        }
+
+        requests.push(
+          api("GET", "/admin/" + section).then(result => {
+            data[section] = result[section] || [];
+          })
+        );
+      }
+
+      await Promise.all(requests);
+    }
+
+    async function showDashboard() {
+      try {
+        await load();
+
+        const permitted = allowedMainTabs();
+
+        if (!permitted.includes(tab)) {
+          tab = permitted[0] || "";
+        }
+
+        render();
+
+      } catch (error) {
+        if (!sessionStorage.getItem(KEY)) return;
+
+        app.replaceChildren(
+          el("div", { class: "empty" },
+            el("h2", { textContent: "Unable to load dashboard" }),
+            el("p", { textContent: error.message }),
+            el("button", {
+              class: "btn",
+              textContent: "Try Again",
+              onclick: () => showDashboard()
+            })
+          )
+        );
+      }
+    }
+
+    // ---------- Delete individual order ----------
+
+    async function deleteOrder(id) {
+      if (!isAdmin() && !hasPermission("orders")) return;
+
+      if (!confirm("Are you sure you want to delete this order?")) {
+        return;
+      }
+
+      try {
+        await api(
+          "DELETE",
+          "/admin/orders/" + encodeURIComponent(id)
+        );
+
+        data.orders = data.orders.filter(order => order.id !== id);
+
+        toast("Order deleted successfully.");
+        render();
+
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    // ---------- Delete all orders: Admin only ----------
+
+    async function deleteAllOrders() {
+      if (!isAdmin()) {
+        toast("Only the Admin can delete all orders.");
+        return;
+      }
+
+      if (!data.orders.length) {
+        toast("There are no orders to delete.");
+        return;
+      }
+
+      const confirmed = confirm(
+        "WARNING: This will permanently delete ALL order history. Continue?"
+      );
+
+      if (!confirmed) return;
+
+      const doubleConfirm = confirm(
+        "Are you absolutely sure? This action cannot be undone."
+      );
+
+      if (!doubleConfirm) return;
+
+      try {
+        await api("DELETE", "/admin/orders");
+
+        data.orders = [];
+        filter = "";
+
+        toast("All order history deleted successfully.");
+        render();
+
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+
+    // ---------- Dashboard Render ----------
+
+    function render() {
+      const permitted = allowedMainTabs();
+
+      if (!tab || !permitted.includes(tab)) {
+        tab = permitted[0] || "";
+      }
+
+      const headerActions = [
+        el("button", {
+          class: "btn light",
+          textContent: "Refresh",
+          onclick: () =>
+            showDashboard().then(() => toast("Updated"))
+        }),
+        el("button", {
+          class: "btn light",
+          textContent: "Log out",
+          onclick: () => logout()
+        })
+      ];
+
+      if (tab === "orders" && isAdmin()) {
+        headerActions.push(
+          el("button", {
+            class: "btn light",
+            type: "button",
+            textContent: "Delete All Orders",
+            disabled: data.orders.length === 0,
+            onclick: deleteAllOrders
+          })
+        );
+      }
+
+      const header = el(
+        "header",
+        {},
+        el("h1", {
+          textContent: "All About Nails — Admin"
+        }),
+        el("div", {}, ...headerActions)
+      );
+
+      const userInfo = el(
+        "div",
+        { class: "muted" },
+        "Logged in: ",
+        el("strong", {
+          textContent: currentUser?.name || currentUser?.email || ""
+        }),
+        " · ",
+        currentUser?.role === "admin" ? "Admin" : "Staff"
+      );
+
+      const tabs = el(
+        "div",
+        { class: "tabs" },
+
+        ...permitted.map(name => {
+          const pending = data[name].filter(
+            row => row.status === NEEDS_ATTENTION[name]
+          ).length;
+
+          return el(
+            "button",
+            {
+              class: "tab" + (name === tab ? " active" : ""),
+              onclick: () => {
+                tab = name;
+                filter = "";
+                render();
+              }
+            },
+            LABELS[name],
+            pending
+              ? el("span", {
+                  class: "badge",
+                  textContent: pending
+                })
+              : null
+          );
+        }),
+
+        el("span", { class: "spacer" }),
+
+        tab
+          ? el(
+              "label",
+              { class: "muted" },
+              "Show: ",
+              el(
+                "select",
+                {
+                  class: "status",
+                  onchange: event => {
+                    filter = event.target.value;
+                    render();
+                  }
+                },
+                el("option", {
+                  value: "",
+                  textContent: "All"
+                }),
+                ...STATUSES[tab].map(status =>
+                  el("option", {
+                    value: status,
+                    textContent: status,
+                    selected: status === filter
+                  })
+                )
+              )
+            )
+          : null
+      );
+
+      let content;
+
+      if (!permitted.length) {
+        content = el(
+          "div",
+          { class: "empty" },
+          "You do not have permission to access any dashboard sections. Contact the Admin."
+        );
+      } else {
+        const rows = data[tab].filter(
+          row => !filter || row.status === filter
+        );
+
+        content = rows.length
+          ? table(rows)
+          : el("div", {
+              class: "empty",
+              textContent: "Nothing here yet."
+            });
+      }
+
+      app.replaceChildren(
+        header,
+        el(
+          "main",
+          {},
+          userInfo,
+          tabs,
+          el("div", { class: "wrap" }, content)
+        )
+      );
+    }
+
+    // ---------- Status Dropdown ----------
+
+    function statusSelect(row) {
+      const select = el(
+        "select",
+        {
+          class: "status s-" + row.status
+        },
+        ...STATUSES[tab].map(status =>
+          el("option", {
+            value: status,
+            textContent: status,
+            selected: status === row.status
+          })
+        )
+      );
+
+      select.addEventListener("change", async () => {
+        const previous = row.status;
+
+        select.disabled = true;
+
+        try {
+          await api(
+            "PATCH",
+            `/admin/${tab}/${encodeURIComponent(row.id)}`,
+            { status: select.value }
+          );
+
+          row.status = select.value;
+
+          toast("Saved");
+          render();
+
+        } catch (error) {
+          select.value = previous;
+          select.disabled = false;
+          toast(error.message);
+        }
+      });
+
+      return select;
+    }
+
+    // ---------- Table Helpers ----------
+
+    const stack = (...lines) =>
+      el(
+        "div",
+        {},
+        ...lines
+          .filter(Boolean)
+          .map((line, index) =>
+            el("div", {
+              class: index ? "muted" : "",
+              textContent: line
+            })
+          )
+      );
+
+    function table(rows) {
+      const definitions = {
+        orders: [
+          ["Order", row =>
+            stack(row.code, when(row.createdAt))
+          ],
+
+          ["Customer", row => {
+            const customer = row.customer || {};
+
+            const details = stack(
+              customer.name,
+              customer.email,
+              customer.phone,
+              customer.address
+            );
+
+            if (customer.handImage) {
+              const photo = el("img", {
+                src: customer.handImage,
+                alt: "Customer hand reference",
+                style:
+                  "width:120px;height:120px;object-fit:cover;border-radius:12px;margin-top:10px;cursor:pointer;",
+                onclick: () =>
+                  window.open(customer.handImage, "_blank", "noopener")
+              });
+
+              details.appendChild(photo);
+
+            } else {
+              details.appendChild(
+                el("div", {
+                  class: "muted",
+                  textContent: "No hand reference photo"
+                })
+              );
+            }
+
+            return details;
+          }],
+
+          ["Items", row =>
+            stack(
+              ...(row.items || []).map(
+                item => `${item.qty} × ${item.name}`
+              )
+            )
+          ],
+
+          ["Total", row =>
+            stack(
+              rupees(row.total),
+              "via " + String(row.paymentMethod || "").toUpperCase()
+            )
+          ]
+        ],
+
+        bookings: [
+          ["Received", row =>
+            stack(when(row.createdAt))
+          ],
+
+          ["Contact", row =>
+            stack(row.name, row.email, row.phone)
+          ],
+
+          ["Request", row =>
+            stack(
+              row.purpose,
+              [row.date, row.timeSlot].filter(Boolean).join(" · ")
+            )
+          ],
+
+          ["Message", row =>
+            stack(row.message || "—")
+          ]
+        ],
+
+        reviews: [
+          ["Received", row =>
+            stack(when(row.createdAt))
+          ],
+
+          ["From", row =>
+            stack(row.name, row.email)
+          ],
+
+          ["Rating", row =>
+            stack(
+              "★".repeat(Number(row.rating) || 0) +
+              "☆".repeat(Math.max(0, 5 - (Number(row.rating) || 0))),
+              row.product
+            )
+          ],
+
+          ["Review", row =>
+            stack(row.comment)
+          ]
+        ]
+      }[tab];
+
+      return el(
+        "table",
+        {},
+
+        el(
+          "thead",
+          {},
+          el(
+            "tr",
+            {},
+            ...definitions.map(definition =>
+              el("th", {
+                textContent: definition[0]
+              })
+            ),
+            el("th", { textContent: "Status" }),
+            ...(tab === "orders"
+              ? [el("th", { textContent: "Actions" })]
+              : [])
+          )
+        ),
+
+        el(
+          "tbody",
+          {},
+          ...rows.map(row =>
+            el(
+              "tr",
+              {},
+              ...definitions.map(definition =>
+                el("td", {}, definition[1](row))
+              ),
+
+              el("td", {}, statusSelect(row)),
+
+              ...(tab === "orders"
+                ? [
+                    el(
+                      "td",
+                      {},
+                      el("button", {
+                        class: "btn light",
+                        type: "button",
+                        textContent: "Delete",
+                        onclick: () => deleteOrder(row.id)
+                      })
+                    )
+                  ]
+                : [])
+            )
+          )
+        )
+      );
+    }
+
+    // ---------- Start ----------
+
+    async function start() {
+      if (!sessionStorage.getItem(KEY)) {
+        showLogin();
+        return;
+      }
+
+      try {
+        await showDashboard();
+      } catch (error) {
+        logout(error.message);
+      }
+    }
+
+    start();
+
+  })();
+  </script>
+</body>
+</html>

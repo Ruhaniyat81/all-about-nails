@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Reviews | All About Nails</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="reviews.css">
+</head>
+
+<body>
+    <header><a class="brand" href="all_about_nails_prototype.html">ALL ABOUT NAILS<small>BEAUTY AT YOUR FINGERTIPS</small></a>
+        <nav class="header-actions"><a href="all_about_nails_prototype.html">HOME</a><a href="album.html">ALBUM</a><a href="reviews.html">REVIEWS</a><a href="booking.html">BOOKING</a><a href="checkout.html">CART <span class="cart-count" id="cartCount">0</span></a></nav>
+    </header>
+    <main>
+        <div class="section-head"><span class="eyebrow">Kind words & little notes</span>
+            <h1>Love notes from our customers</h1>
+            <p class="lead" style="margin:auto">A place for customers to share their experience with their All About Nails order.</p>
+        </div>
+        <div class="notice">The sample reviews below are placeholders for the prototype. Replace them with genuine customer feedback before publishing.</div>
+        <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+            <article class="product">
+                <div style="font-size:24px;color:#b47783">★★★★★</div>
+                <h3>Beautiful little details</h3>
+                <p>“The packaging and the tiny details made the whole experience feel special.”</p><small>Sample review · Demo</small></article>
+            <article class="product">
+                <div style="font-size:24px;color:#b47783">★★★★★</div>
+                <h3>Made with care</h3>
+                <p>“A lovely handmade set. The design feels delicate and thoughtfully put together.”</p><small>Sample review · Demo</small></article>
+        </div>
+        <section style="max-width:720px;margin:55px auto 0">
+            <div class="section-head"><span class="eyebrow">Your turn</span>
+                <h1>Leave us a little note</h1>
+                <p class="lead" style="margin:auto">Share your feedback about your order or experience.</p>
+            </div>
+            <form class="form" id="reviewForm"><input required placeholder="Your name"><input type="email" placeholder="Email (optional)"><select required><option value="">Your rating</option><option>★★★★★</option><option>★★★★</option><option>★★★</option><option>★★</option><option>★</option></select>
+                <input placeholder="Product purchased"><textarea required placeholder="Write your review..."></textarea><button class="btn wide" type="submit">Submit review</button></form>
+            <div id="reviewMessage"></div>
+        </section>
+    </main>
+    <footer>ALL ABOUT NAILS · OWNER: MUSKAN · DEVELOPED BY ARRA ♡</footer>
+    <a class="floating-top" href="#">🌸 ↑</a>
+    <script>
+        function getCart() {
+            try {
+                return JSON.parse(localStorage.getItem('aanCart') || '[]')
+            } catch (e) {
+                return []
+            }
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('aanCart', JSON.stringify(cart));
+            updateCartCount()
+        }
+
+        function updateCartCount() {
+            const el = document.getElementById('cartCount');
+            if (el) el.textContent = getCart().reduce((n, p) => n + p.qty, 0)
+        }
+
+        function addToCart(id) {
+            const products = window.AAN_PRODUCTS || [];
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            let cart = getCart();
+            let found = cart.find(p => p.id === id);
+            if (found) found.qty++;
+            else cart.push({...product,
+                qty: 1
+            });
+            saveCart(cart);
+            alert(product.name + ' added to your cart!')
+        }
+        updateCartCount();
+        document.getElementById('reviewForm').addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('reviewMessage').innerHTML = '<div class="notice">Thank you for your review! This prototype does not publish or store reviews yet.</div>';
+            e.target.reset()
+        });
+    </script>
+<script src="api-client.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Wishlist | All About Nails</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="album.css">
+  <link rel="stylesheet" href="wishlist.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">ALL ABOUT NAILS<small>BEAUTY AT YOUR FINGERTIPS</small></a>
+    <nav class="header-actions">
+      <a href="index.html">HOME</a><a href="album.html">ALBUM</a>
+      <a href="wishlist.html" aria-current="page">WISHLIST <span class="wishlist-count" id="wishlistCount">0</span></a>
+      <a href="checkout.html">CART <span class="cart-count" id="cartCount">0</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="section-head">
+      <span class="eyebrow">Your little collection</span>
+      <h1>My Wishlist ♡</h1>
+      <p class="lead" style="margin:auto">All the nail sets you have saved in one place. Keep your favourites close and add them to your bag whenever you're ready.</p>
+    </section>
+    <div class="wishlist-toolbar">
+      <span id="wishlistSummary">Your saved favourites</span>
+      <a class="btn secondary" href="album.html">Continue browsing</a>
+    </div>
+    <section class="grid" id="wishlistGrid" aria-live="polite"></section>
+    <div class="wishlist-empty" id="wishlistEmpty" hidden>
+      <div class="empty-heart">♡</div>
+      <h2>Your wishlist is waiting</h2>
+      <p>You haven't saved any nail sets yet.</p>
+      <a class="btn" href="album.html">Explore the album</a>
+    </div>
+  </main>
+  <footer>ALL ABOUT NAILS · OWNER: MUSKAN · DEVELOPED BY ARRA ♡</footer>
+  <script src="wishlist.js"></script>
+</body>
+</html>

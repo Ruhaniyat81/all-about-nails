@@ -1,0 +1,187 @@
+      :root {
+        --bg: #f6f1ec;
+        --card: #fff;
+        --ink: #1f2a44;
+        --muted: #7a7f8c;
+        --line: #e6dfd8;
+        --accent: #1f2a44;
+        --ok: #2e7d5b;
+        --warn: #b7791f;
+        --bad: #b3392f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 system-ui,
+          Segoe UI,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        background: var(--accent);
+        color: #fff;
+      }
+      header h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      .btn {
+        background: var(--accent);
+        color: #fff;
+        border: 0;
+        padding: 9px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .btn.light {
+        background: transparent;
+        color: inherit;
+        border: 1px solid currentColor;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+      }
+      #login {
+        max-width: 360px;
+        margin: 12vh auto;
+        background: var(--card);
+        padding: 28px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+      }
+      #login h2 {
+        margin-top: 0;
+      }
+      #login input {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        align-items: center;
+      }
+      .tab {
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 8px 16px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .tab.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .badge {
+        display: inline-block;
+        min-width: 20px;
+        padding: 0 6px;
+        margin-left: 6px;
+        border-radius: 999px;
+        background: var(--warn);
+        color: #fff;
+        font-size: 12px;
+        text-align: center;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .wrap {
+        overflow-x: auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 760px;
+      }
+      th,
+      td {
+        padding: 12px 14px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .empty {
+        padding: 30px;
+        text-align: center;
+        color: var(--muted);
+      }
+      select.status {
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+      }
+      .s-pending,
+      .s-new {
+        color: var(--warn);
+      }
+      .s-paid,
+      .s-confirmed,
+      .s-approved,
+      .s-delivered,
+      .s-completed {
+        color: var(--ok);
+      }
+      .s-cancelled,
+      .s-rejected {
+        color: var(--bad);
+      }
+      #toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 8px;
+        display: none;
+      }
+      .err {
+        color: var(--bad);
+        min-height: 1.4em;
+      }
+    
